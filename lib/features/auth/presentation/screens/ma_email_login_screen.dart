@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/ma_dotted_background.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/ma_legal_link.dart';
 import '../../../onboarding/domain/onboarding_validators.dart';
 import '../../../onboarding/presentation/widgets/ma_onboarding_text_field.dart';
 import '../widgets/ma_email_auth_layout.dart';
-import '../../../onboarding/presentation/widgets/ma_role_selection_wandering_dots.dart';
 import '../../data/email_otp_repository.dart';
 import '../../data/maker_entry_repository.dart';
 import '../../domain/maker_entry_destination.dart';
@@ -30,27 +30,15 @@ class MaEmailLoginScreen extends ConsumerStatefulWidget {
   ConsumerState<MaEmailLoginScreen> createState() => _MaEmailLoginScreenState();
 }
 
-class _MaEmailLoginScreenState extends ConsumerState<MaEmailLoginScreen>
-    with SingleTickerProviderStateMixin {
+class _MaEmailLoginScreenState extends ConsumerState<MaEmailLoginScreen> {
   final TextEditingController _emailController = TextEditingController();
-  late final AnimationController _wanderingController;
   EmailOtpChallenge? _challenge;
   String? _emailError;
   String? _generalError;
   bool _isSending = false;
 
   @override
-  void initState() {
-    super.initState();
-    _wanderingController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 12),
-    )..forward();
-  }
-
-  @override
   void dispose() {
-    _wanderingController.dispose();
     _emailController.dispose();
     super.dispose();
   }
@@ -134,9 +122,7 @@ class _MaEmailLoginScreenState extends ConsumerState<MaEmailLoginScreen>
 
     return MaEmailAuthLayout(
       screenKey: const Key('email_login_screen'),
-      background: MaRoleSelectionWanderingDots(
-        progress: _wanderingController,
-      ),
+      background: const MaDottedBackground(),
       heading: 'Welcome to the space between.',
       headingKey: const Key('email_login_heading'),
       subtitle: 'Enter your email address to continue',

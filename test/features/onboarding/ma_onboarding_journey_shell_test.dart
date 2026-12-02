@@ -76,4 +76,31 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('intro starts wandering dots, Login stops them without restarting',
+      (tester) async {
+    Widget surface(String location) => MaterialApp(
+      home: MaOnboardingJourneyShell(
+        location: location,
+        child: const SizedBox.expand(),
+      ),
+    );
+
+    await tester.pumpWidget(surface('/intro'));
+    final dots = tester.widget<MaRoleSelectionWanderingDots>(
+      find.byType(MaRoleSelectionWanderingDots),
+    );
+    final controller = dots.progress as AnimationController;
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(controller.value, greaterThan(0));
+
+    await tester.pumpWidget(surface('/login'));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(controller.isAnimating, isFalse);
+    final layer = tester.widget<AnimatedOpacity>(
+      find.byKey(const Key('onboarding_journey_wandering_layer')),
+    );
+    expect(layer.opacity, 0);
+    expect(tester.takeException(), isNull);
+  });
+
 }

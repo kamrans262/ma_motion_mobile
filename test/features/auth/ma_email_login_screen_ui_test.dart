@@ -5,7 +5,7 @@ import 'package:ma_motion_mobile/core/theme/app_colors.dart';
 import 'package:ma_motion_mobile/core/theme/app_text_styles.dart';
 import 'package:ma_motion_mobile/core/widgets/ma_legal_link.dart';
 import 'package:ma_motion_mobile/features/auth/presentation/screens/ma_email_login_screen.dart';
-import 'package:ma_motion_mobile/features/onboarding/presentation/widgets/ma_role_selection_wandering_dots.dart';
+import 'package:ma_motion_mobile/core/widgets/ma_dotted_background.dart';
 
 void main() {
   testWidgets('Login and Create Account use matching outlined buttons', (
@@ -25,13 +25,8 @@ void main() {
       ),
     );
 
-    final dots = tester.widget<MaRoleSelectionWanderingDots>(
-      find.byType(MaRoleSelectionWanderingDots),
-    );
-    final dotAnimation = dots.progress as AnimationController;
-    expect(dotAnimation.duration, const Duration(seconds: 12));
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(dotAnimation.value, greaterThan(0));
+    // Dot Motion now starts on the MA introduction screen, not Login.
+    expect(find.byType(MaDottedBackground), findsOneWidget);
 
     final heading = tester.widget<Text>(
       find.byKey(const Key('email_login_heading')),
@@ -41,7 +36,7 @@ void main() {
     expect(heading.style?.fontSize, 34);
     expect(heading.style?.fontWeight, FontWeight.w500);
     expect(heading.style?.letterSpacing, -0.5);
-    expect(heading.style?.height, 1.22);
+    expect(heading.style?.height, 1.3);
 
     final subtitle = tester.widget<Text>(
       find.byKey(const Key('email_login_subtitle')),

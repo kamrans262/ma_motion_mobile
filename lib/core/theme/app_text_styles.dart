@@ -23,12 +23,12 @@ abstract final class AppTextStyles {
   );
 
   // Approved Onboarding / Animation / Login headings (weight variation 6,
-  // tracking variation 4); preserve existing size, color and line height.
+  // tracking variation 4). The Figma line-height multiplier is 1.3.
   static const TextStyle onboardingHeading = TextStyle(
     fontFamily: displayFontFamily,
     fontSize: 34,
     letterSpacing: 0.3,
-    height: 1.22,
+    height: 1.3,
     fontWeight: FontWeight.w800,
     color: AppColors.primary,
   );

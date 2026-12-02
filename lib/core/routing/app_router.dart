@@ -15,6 +15,7 @@ import '../../features/discovery/presentation/screens/appreciator_artwork_discov
 import '../../features/discovery/presentation/screens/discovery_filter_screen.dart';
 import '../../features/discovery/presentation/screens/maker_artwork_discovery_screen.dart';
 import '../../features/onboarding/presentation/screens/appreciator_registration_flow_screen.dart';
+import '../../features/onboarding/presentation/screens/ma_introduction_screen.dart';
 import '../../features/onboarding/presentation/screens/ma_role_selection_screen.dart';
 import '../../features/onboarding/presentation/screens/maker_registration_flow_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
@@ -176,10 +177,24 @@ GoRouter createAppRouter({
                 autoPlay: splashAutoPlay,
                 duration: splashDuration,
                 onResolved: (destination) {
-                  if (context.mounted) {
+                  if (!context.mounted) return;
+                  // Introduce MA after Splash only for signed-out visitors.
+                  // Existing signed-in Maker/Appreciator entry routes stay as-is.
+                  if (destination == MakerEntryDestination.join) {
+                    context.go('/intro');
+                  } else {
                     goForMakerEntry(context, destination);
                   }
                 },
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/intro',
+            pageBuilder: (context, state) => NoTransitionPage<void>(
+              key: state.pageKey,
+              child: MaIntroductionScreen(
+                onContinue: () => context.go('/login'),
               ),
             ),
           ),

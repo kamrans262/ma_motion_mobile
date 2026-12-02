@@ -161,7 +161,7 @@ void main() {
     expect(heading.style?.fontSize, 34);
     expect(heading.style?.fontWeight, FontWeight.w500);
     expect(heading.style?.letterSpacing, -0.5);
-    expect(heading.style?.height, 1.22);
+    expect(heading.style?.height, 1.3);
     expect(find.byKey(const Key('select_maker_button')), findsOneWidget);
     expect(find.byKey(const Key('select_appreciator_button')), findsOneWidget);
 

@@ -81,7 +81,7 @@ void main() {
     expect(welcome.style, AppTextStyles.onboardingHeading);
     expect(welcome.style?.fontSize, 34);
     expect(welcome.style?.letterSpacing, -0.5);
-    expect(welcome.style?.height, 1.22);
+    expect(welcome.style?.height, 1.3);
     expect(welcome.textAlign, TextAlign.center);
     expect(tester.takeException(), isNull);
   });

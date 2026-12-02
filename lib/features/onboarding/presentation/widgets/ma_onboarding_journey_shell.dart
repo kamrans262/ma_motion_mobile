@@ -24,8 +24,10 @@ class _MaOnboardingJourneyShellState extends State<MaOnboardingJourneyShell>
     with SingleTickerProviderStateMixin {
   late final AnimationController _wanderingController;
 
+  // Splash keeps its own shrinking dots. The wandering field begins only
+  // after Splash, on the new intro page. Keep Role Selection's motion.
   bool _usesWanderingDots(String location) =>
-      location == '/login' || location == '/join';
+      location == '/intro' || location == '/join';
 
   @override
   void initState() {
