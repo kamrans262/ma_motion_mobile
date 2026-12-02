@@ -52,6 +52,7 @@ class _MakerArtworkDiscoveryScreenState
   bool _searchOpen = false;
   bool _initialLoadScheduled = false;
   bool _toolbarVisible = true;
+  bool _refreshing = false;
   int _columnCount = 2;
 
   @override
@@ -104,15 +105,30 @@ class _MakerArtworkDiscoveryScreenState
 
     // Only hide the toolbar once the artwork grid actually moves.
     if (_scrollController.position.isScrollingNotifier.value &&
+        _scrollController.position.pixels > 0 &&
         _toolbarVisible &&
         mounted) {
       setState(() => _toolbarVisible = false);
     }
 
-    if (_scrollController.position.extentAfter < 520) {
+    if (!_refreshing &&
+        _scrollController.position.pixels > 0 &&
+        _scrollController.position.extentAfter < 520) {
       unawaited(
         ref.read(artworkDiscoveryControllerProvider.notifier).loadMore(),
       );
+    }
+  }
+
+  Future<void> _refreshDiscovery() async {
+    if (_refreshing) return;
+    _refreshing = true;
+    _searchDebounce?.cancel();
+
+    try {
+      await _applySearch(_searchController.text);
+    } finally {
+      _refreshing = false;
     }
   }
 
@@ -392,6 +408,7 @@ class _MakerArtworkDiscoveryScreenState
                       gridSpacing: metrics.gridSpacing,
                       columnCount: _columnCount,
                       onArtworkTap: widget.onArtworkTap,
+                      onRefresh: _refreshDiscovery,
                     ),
                   ),
                 ),
@@ -572,6 +589,7 @@ class _DiscoveryBody extends ConsumerWidget {
     required this.gridSpacing,
     required this.columnCount,
     required this.onArtworkTap,
+    required this.onRefresh,
   });
 
   final ArtworkDiscoveryState state;
@@ -580,17 +598,38 @@ class _DiscoveryBody extends ConsumerWidget {
   final double gridSpacing;
   final int columnCount;
   final ValueChanged<DiscoveryArtwork>? onArtworkTap;
+  final Future<void> Function() onRefresh;
+
+  Widget _refreshable(Widget child) {
+    return RefreshIndicator(
+      color: AppColors.primary,
+      backgroundColor: AppColors.artworkNavBackground,
+      onRefresh: onRefresh,
+      child: child,
+    );
+  }
+
+  Widget _refreshableMessage(Widget child) {
+    return _refreshable(
+      LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: SizedBox(height: constraints.maxHeight, child: child),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (state.isLoadingInitial && state.items.isEmpty) {
-      return const Center(
+    if (state.isLoadingInitial && state.items.isEmpty && state.meta.currentPage == null) {
+      return _refreshableMessage(const Center(
         child: CircularProgressIndicator(color: AppColors.primary),
-      );
+      ));
     }
 
     if (state.errorMessage != null && state.items.isEmpty) {
-      return Center(
+      return _refreshableMessage(Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 28),
           child: Column(
@@ -609,9 +648,7 @@ class _DiscoveryBody extends ConsumerWidget {
               OutlinedButton(
                 key: const Key('discovery_retry_button'),
                 onPressed: () {
-                  ref
-                      .read(artworkDiscoveryControllerProvider.notifier)
-                      .refresh();
+                  unawaited(onRefresh());
                 },
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.primary,
@@ -622,11 +659,11 @@ class _DiscoveryBody extends ConsumerWidget {
             ],
           ),
         ),
-      );
+      ));
     }
 
-    if (state.isEmpty) {
-      return const Center(
+    if (state.items.isEmpty) {
+      return _refreshableMessage(const Center(
         child: Text(
           'No artwork matches these filters.',
           style: TextStyle(
@@ -635,15 +672,16 @@ class _DiscoveryBody extends ConsumerWidget {
             color: AppColors.mutedText,
           ),
         ),
-      );
+      ));
     }
 
-    return Padding(
+    return _refreshable(Padding(
       key: const Key('discovery_grid_padding'),
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       child: GridView.builder(
         key: const Key('maker_artwork_discovery_grid'),
         controller: scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.zero,
         itemCount: state.items.length,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -661,6 +699,6 @@ class _DiscoveryBody extends ConsumerWidget {
           );
         },
       ),
-    );
+    ));
   }
 }

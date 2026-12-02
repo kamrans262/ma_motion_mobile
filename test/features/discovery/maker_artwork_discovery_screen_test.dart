@@ -355,6 +355,38 @@ void main() {
     );
   }
 
+  for (final isAppreciator in <bool>[false, true]) {
+    for (final empty in <bool>[false, true]) {
+      testWidgets(
+        'pull to refresh reloads page one (appreciator=$isAppreciator, empty=$empty)',
+        (tester) async {
+          final repository = _FakeDiscoveryRepository(lastPage: 1, empty: empty);
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                artworkDiscoveryRepositoryProvider.overrideWithValue(repository),
+              ],
+              child: MaterialApp(
+                home: isAppreciator
+                    ? const AppreciatorArtworkDiscoveryScreen()
+                    : const MakerArtworkDiscoveryScreen(includeOwnArtworks: true),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(repository.requestedPages, <int>[1]);
+
+          await tester.drag(find.byType(RefreshIndicator), const Offset(0, 350));
+          await tester.pumpAndSettle();
+
+          expect(repository.requestedPages, <int>[1, 1]);
+          expect(repository.lastQuery?.includeOwnArtworks, !isAppreciator);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+
   testWidgets('scrolling near the end loads the next server page', (
     tester,
   ) async {
@@ -450,9 +482,10 @@ void main() {
 }
 
 class _FakeDiscoveryRepository implements ArtworkDiscoveryRepositoryContract {
-  _FakeDiscoveryRepository({required this.lastPage});
+  _FakeDiscoveryRepository({required this.lastPage, this.empty = false});
 
   final int lastPage;
+  final bool empty;
   final List<int> requestedPages = <int>[];
   final List<int> requestedPerPages = <int>[];
   DiscoveryQuery? lastQuery;
@@ -469,7 +502,7 @@ class _FakeDiscoveryRepository implements ArtworkDiscoveryRepositoryContract {
 
     return DiscoveryArtworkPage(
       items: List<DiscoveryArtwork>.generate(
-        perPage,
+        empty ? 0 : perPage,
         (index) => DiscoveryArtwork(
           id: (page * 100) + index,
           title: 'Artwork page $page item $index',
@@ -484,7 +517,7 @@ class _FakeDiscoveryRepository implements ArtworkDiscoveryRepositoryContract {
         currentPage: page,
         lastPage: lastPage,
         perPage: perPage,
-        total: lastPage * perPage,
+        total: empty ? 0 : lastPage * perPage,
       ),
     );
   }
