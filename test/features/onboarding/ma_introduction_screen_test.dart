@@ -31,6 +31,8 @@ void main() {
         contains('the visual art and design community needs.'));
     expect(statement.style?.fontFamily, AppTextStyles.displayFontFamily);
     expect(statement.style?.height, 1.3);
+    expect(statement.style?.fontSize, 34);
+    expect(statement.style, AppTextStyles.onboardingHeading);
 
     final dots = tester.widget<MaRoleSelectionWanderingDots>(
       find.byType(MaRoleSelectionWanderingDots),

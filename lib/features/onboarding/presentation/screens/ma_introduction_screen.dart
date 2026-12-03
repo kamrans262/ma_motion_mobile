@@ -88,8 +88,7 @@ class MaIntroductionScreen extends StatelessWidget {
                                       ),
                                       key: const Key('ma_introduction_statement'),
                                       textAlign: TextAlign.left,
-                                      style: AppTextStyles.onboardingHeading
-                                          .copyWith(fontSize: 26, height: 1.3),
+                                      style: AppTextStyles.onboardingHeading,
                                     ),
                                   ),
                                 ),
